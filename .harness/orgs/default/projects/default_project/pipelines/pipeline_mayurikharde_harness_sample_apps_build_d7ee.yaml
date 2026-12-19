@@ -1,0 +1,37 @@
+pipeline:
+  id: pipeline_mayurikharde_harness_sample_apps_build_d7ee
+  name: pipeline_mayurikharde_harness_sample_apps_build_d7ee
+  stages:
+    - name: Build and Test
+      id: build_and_test
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      build-intelligence:
+        enabled: true
+      steps:
+        - name: Setup Java 17 and Build
+          id: setup_java_and_build
+          run:
+            shell: bash
+            script: |-
+              set -e
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq openjdk-17-jdk maven
+              export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+              export PATH="$JAVA_HOME/bin:$PATH"
+              java -version
+              mvn -version
+              cd cd-canary-app
+              CI=true mvn -B verify
+            report:
+              type: junit
+              paths:
+                - cd-canary-app/target/surefire-reports/*.xml
+  tags:
+    onboarding: "true"
